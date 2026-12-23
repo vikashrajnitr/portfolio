@@ -35,7 +35,7 @@ Without a key, the form falls back to opening the visitor's email client.
 
 ## Deploy to Vercel (free)
 
-1. Push this repo to GitHub (e.g. `github.com/Vikashbaba123/portfolio`).
+1. Push this repo to GitHub (e.g. `github.com/vikashrajnitr/portfolio`).
 2. Go to [vercel.com](https://vercel.com), **sign up with GitHub** (Hobby plan, free).
 3. **Add New → Project → Import** the `portfolio` repo. The framework is auto-detected as Next.js.
 4. Add the env var `NEXT_PUBLIC_WEB3FORMS_KEY`, then click **Deploy**.

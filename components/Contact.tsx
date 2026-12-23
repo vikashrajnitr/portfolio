@@ -8,7 +8,7 @@ export function Contact() {
   const channels = [
     { href: `mailto:${profile.email}`, label: profile.email, icon: <Mail className="size-5" aria-hidden /> },
     { href: profile.socials.linkedin, label: "linkedin.com/in/vikash-raj", icon: <LinkedinIcon /> },
-    { href: profile.socials.github, label: "github.com/Vikashbaba123", icon: <GithubIcon /> },
+    { href: profile.socials.github, label: "github.com/vikashrajnitr", icon: <GithubIcon /> },
   ];
 
   return (

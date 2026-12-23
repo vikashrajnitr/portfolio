@@ -12,7 +12,7 @@ export const profile = {
   siteUrl: "https://vikashraj.vercel.app",
   resume: "/Vikash_Raj_Resume.pdf",
   socials: {
-    github: "https://github.com/Vikashbaba123",
+    github: "https://github.com/vikashrajnitr",
     linkedin: "https://www.linkedin.com/in/vikash-raj-81931823b/",
   },
   openToWork: true,

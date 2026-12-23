@@ -44,7 +44,7 @@ export const projects: ProjectMeta[] = [
     result: "F1 ≈ 0.97, AUC ≈ 0.998 with XGBoost & CatBoost on JA4-derived features.",
     tags: ["Python", "XGBoost", "CatBoost", "JA4", "TLS"],
     kind: "Project",
-    github: "https://github.com/Vikashbaba123",
+    github: "https://github.com/vikashrajnitr",
     featured: true,
   },
   {
@@ -56,7 +56,7 @@ export const projects: ProjectMeta[] = [
     result: "Grounded answers from a tuned chunking + embedding pipeline, fewer irrelevant responses.",
     tags: ["Python", "LangChain", "Vector DB", "LLMs", "RAG"],
     kind: "Project",
-    github: "https://github.com/Vikashbaba123",
+    github: "https://github.com/vikashrajnitr",
     featured: true,
   },
 ];
