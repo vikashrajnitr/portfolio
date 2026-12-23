@@ -6,7 +6,7 @@ export const profile = {
   focus: "Network Security · AI Agents · RAG",
   location: "Kolkata, India",
   tagline:
-    "I build ML systems that detect threats in live network traffic at 10+ Gbps — and the AI agents that explain them.",
+    "I build ML systems that detect threats in live network traffic  — and the AI agents that explain them.",
   email: "vikashraj92464@gmail.com",
   // Phone number intentionally not published on the public site.
   siteUrl: "https://vikashraj.vercel.app",
@@ -57,7 +57,7 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
-    company: "Vehere Technologies",
+    company: "Vehere Technologies Pvt Ltd",
     role: "Associate Software Engineer — AI/ML",
     period: "Sept 2025 — Present",
     location: "Kolkata, West Bengal",
@@ -71,7 +71,7 @@ export const experience: Experience[] = [
     tags: ["Python", "Scikit-learn", "LangGraph", "RAG", "MITRE ATT&CK", "JA3/JA4"],
   },
   {
-    company: "Gap IT Services India",
+    company: "Gap IT Services India Pvt ltd",
     role: "Software Engineer Intern",
     period: "Jan 2025 — Jul 2025",
     location: "Hyderabad, Telangana",
