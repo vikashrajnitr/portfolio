@@ -1,0 +1,56 @@
+## The problem
+
+Bots, scrapers and malware rarely announce themselves. By the time you see the payload, the request has already been made. The **TLS handshake** comes *before* any application data, and different client stacks (browsers, Python libraries, Go tooling, malware frameworks) build their ClientHello messages differently.
+
+The research paper *"When Handshakes Tell the Truth"* proposes using these handshake characteristics as a detection signal. I implemented that idea as an end-to-end ML pipeline built around **JA4 fingerprints**.
+
+## Why JA4
+
+JA4 is a modern successor to JA3. It turns a ClientHello into a readable, structured fingerprint with three parts, `a_b_c`:
+
+- **a:** protocol, TLS version, SNI presence, cipher count, extension count and ALPN
+- **b:** a truncated hash of the *sorted* cipher suites
+- **c:** a truncated hash of the *sorted* extensions plus signature algorithms
+
+Sorting makes JA4 resistant to the cipher/extension-order randomization that broke JA3. The readable `a` part also gives the model features it can use directly.
+
+## Approach
+
+<Pipeline
+  caption="Training & evaluation pipeline"
+  steps={[
+    { title: "Handshake data", detail: "ClientHello records with labels" },
+    { title: "JA4 features", detail: "Parsed fields + encoded hash parts" },
+    { title: "Models", detail: "XGBoost & CatBoost classifiers" },
+    { title: "Evaluation", detail: "F1, ROC-AUC on held-out data" },
+  ]}
+/>
+
+- Parsed the JA4 string into its components: numeric fields (counts, version) and categorical fields (ALPN, hash segments)
+- Trained **XGBoost** and **CatBoost**. CatBoost's native categorical handling suits high-cardinality hash features well.
+- Evaluated on held-out data with F1 and ROC-AUC, since class imbalance makes accuracy misleading
+
+## Results
+
+<Metrics
+  items={[
+    { value: "≈ 0.97", label: "F1 score" },
+    { value: "≈ 0.998", label: "ROC-AUC" },
+    { value: "2", label: "model families compared" },
+    { value: "Pre-payload", label: "detection point" },
+  ]}
+/>
+
+## Production reality check
+
+A strong offline score is only half the job. I also looked into **JA4DB data availability and licensing constraints** and scoped a practical, license-compliant feature set that could actually ship. Some of the richest fingerprint-to-application mappings aren't freely usable in a commercial product.
+
+## What I'd do next
+
+- Test robustness against adversarial clients that impersonate browser fingerprints (e.g., uTLS)
+- Combine JA4 with JA4S (server) and behavioral flow features
+- Track performance over time, since fingerprints drift as browsers and libraries update
+
+## Stack
+
+Python · XGBoost · CatBoost · Scikit-learn · JA4 fingerprinting

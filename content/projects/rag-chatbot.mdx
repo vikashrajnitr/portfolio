@@ -1,0 +1,42 @@
+## The problem
+
+LLMs are fluent but don't know your private documentation or codebase, and when they don't know, they often make something up. The goal was a chatbot that answers natural-language questions about a **specific knowledge base/codebase**, with answers **grounded in the source material**.
+
+## Approach
+
+Retrieval-Augmented Generation (RAG): instead of relying on what the model memorized, retrieve the most relevant chunks of the source and have the LLM answer *from those chunks*.
+
+<Pipeline
+  caption="Ingestion and query flow"
+  steps={[
+    { title: "Ingest", detail: "Load docs / source files" },
+    { title: "Chunk", detail: "Structure-aware splitting with overlap" },
+    { title: "Embed + store", detail: "Vectors in a vector DB" },
+    { title: "Retrieve", detail: "Top-k semantic search per question" },
+    { title: "Generate", detail: "LLM answers from retrieved context" },
+  ]}
+/>
+
+### What mattered most: ingestion and chunking
+
+Most RAG quality problems are retrieval problems. I focused on the ingestion side:
+
+- **Chunk boundaries that respect structure**, so a function or section isn't split mid-thought
+- **Overlap between chunks**, so context that spans a boundary isn't lost
+- **Metadata on every chunk** (source file and section) so answers can point back to where they came from
+- A prompt that tells the model to answer **only from the retrieved context** and to say when it doesn't know
+
+## Results
+
+- Answers stayed grounded in the source material, with **fewer irrelevant or hallucinated responses**
+- Each answer could be traced back to the chunks it came from
+
+## What I'd do next
+
+- Add an evaluation set (question → expected source) to measure retrieval hit-rate and answer faithfulness
+- Hybrid search (BM25 + embeddings) and a re-ranker for exact identifiers like function names
+- Wrap it as an agent tool (via MCP) so other agents can query the knowledge base
+
+## Stack
+
+Python · LangChain · Vector DB · Embeddings · LLMs

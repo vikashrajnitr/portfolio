@@ -1,0 +1,62 @@
+<Note>
+This is a work project at Vehere. This page is a **high-level summary only**: no proprietary data, customer details or internal architecture are shown.
+</Note>
+
+## The problem
+
+After an attacker gets a foothold inside a network, one of the first things they do is **look around**. They scan hosts and ports, probe services and map what is reachable. That reconnaissance phase (MITRE ATT&CK *Discovery*) is one of the best chances to catch an intrusion early.
+
+The challenge is volume and noise. The sensors see **10+ Gbps of live traffic metadata**. Rule-based detections ("more than N ports in M seconds") are easy to evade and fire constantly on legitimate activity like vulnerability scanners, monitoring systems and backups. Analysts were spending hours manually reviewing these alerts.
+
+## Approach
+
+Rather than hand-tuning thresholds, the pipeline **learns what normal host behavior looks like** without labels and surfaces hosts whose behavior deviates in ways that resemble reconnaissance.
+
+<Pipeline
+  caption="High-level detection flow"
+  steps={[
+    { title: "Network metadata", detail: "Flow & session records from 10+ Gbps sensors" },
+    { title: "Host features", detail: "15+ behavioral features per host per window" },
+    { title: "Unsupervised model", detail: "Learns baseline behavior, scores deviations" },
+    { title: "ATT&CK mapping", detail: "Anomalies → Discovery techniques" },
+    { title: "Agent / analyst", detail: "Structured context for triage" },
+  ]}
+/>
+
+### Feature engineering
+
+Most of the signal comes from features grounded in how scanning actually works. I engineered **15+ host-level behavioral features** from raw telemetry, including:
+
+- **Spread:** how many distinct destination IPs and ports a host touches in a window
+- **Failure patterns:** ratio of failed or rejected connections, a classic scan artifact
+- **Timing:** regularity and burstiness of connection attempts (tools are more regular than humans)
+- **TLS fingerprints:** JA3/JA4-style handshake fingerprints to tell known tooling apart from ordinary clients
+
+### Making detections actionable
+
+An anomaly score alone doesn't tell an analyst *what* happened. Each detection is mapped to the most likely **MITRE ATT&CK Discovery technique** (for example network service discovery or remote system discovery). This gives downstream AI agents and analysts structured threat context instead of a bare number.
+
+## Results
+
+<Metrics
+  items={[
+    { value: "10+ Gbps", label: "live traffic analyzed" },
+    { value: "15+", label: "behavioral features" },
+    { value: "−20%", label: "false positives vs. rules" },
+    { value: "ATT&CK", label: "mapped detections" },
+  ]}
+/>
+
+- **20% fewer false positives** than the existing rule-based approach
+- Less manual threat-hunting effort: analysts start from ranked, explained detections
+- Detection output feeds AI agents, which use the ATT&CK context to summarize and triage
+
+## What I'd do next
+
+- Add drift monitoring on feature distributions so the baseline stays honest as the network changes
+- Feed analyst feedback back in as weak labels to move toward semi-supervised detection
+- Extend coverage beyond Discovery to lateral-movement techniques
+
+## Stack
+
+Python · Scikit-learn · feature engineering on network telemetry · MITRE ATT&CK

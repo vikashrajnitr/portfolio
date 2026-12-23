@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vikash Raj — Portfolio
 
-## Getting Started
+Personal portfolio built with Next.js 16 (App Router, Cache Components), Tailwind CSS v4 and MDX. It deploys for free on Vercel.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (run before pushing)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where to edit content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | File |
+| --- | --- |
+| Name, tagline, links, metrics, about, experience, skills, education | `data/profile.ts` |
+| Project cards + blog list (titles, summaries, tags, GitHub links) | `lib/content.ts` |
+| Case-study bodies | `content/projects/*.mdx` |
+| Blog post bodies | `content/blog/*.mdx` |
+| Resume PDF | `public/Vikash_Raj_Resume.pdf` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Add a blog post or project:** create the `.mdx` file, add its metadata to `lib/content.ts`, and register its loader in `lib/mdx-loaders.ts`.
 
-## Learn More
+MDX can use `<Pipeline steps={[...]} />`, `<Metrics items={[...]} />` and `<Note>…</Note>` (see `components/Pipeline.tsx`).
 
-To learn more about Next.js, take a look at the following resources:
+## Contact form
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The form uses [Web3Forms](https://web3forms.com), which is free. Enter your email there to get an access key, then:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- local: create `.env.local` with `NEXT_PUBLIC_WEB3FORMS_KEY=your-key`
+- Vercel: Project → Settings → Environment Variables → add the same key, then redeploy
 
-## Deploy on Vercel
+Without a key, the form falls back to opening the visitor's email client.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy to Vercel (free)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push this repo to GitHub (e.g. `github.com/Vikashbaba123/portfolio`).
+2. Go to [vercel.com](https://vercel.com), **sign up with GitHub** (Hobby plan, free).
+3. **Add New → Project → Import** the `portfolio` repo. The framework is auto-detected as Next.js.
+4. Add the env var `NEXT_PUBLIC_WEB3FORMS_KEY`, then click **Deploy**.
+5. Your site is live at `https://<project-name>.vercel.app`. To get `vikashraj.vercel.app`, name the project `vikashraj` (or rename it under Settings → General).
+6. If the final URL differs, update `siteUrl` in `data/profile.ts` (used for SEO, sitemap and OG tags).
+
+Every `git push` to `main` redeploys automatically.
+
+### Custom domain (optional, later)
+
+Buy a domain (e.g. `vikashraj.dev` from Namecheap, Cloudflare or Vercel), then go to Vercel → Project → Settings → Domains → Add, and follow the DNS instructions. HTTPS is automatic.

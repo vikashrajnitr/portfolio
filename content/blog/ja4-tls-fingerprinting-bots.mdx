@@ -1,0 +1,49 @@
+Every HTTPS connection starts with a **ClientHello**: a few hundred bytes in which the client tells the server which TLS versions, cipher suites and extensions it supports. Nobody designs this message to identify themselves, but it does anyway.
+
+Chrome, Firefox, Python's `requests`, Go's `net/http`, curl and malware frameworks each build their ClientHello in their own way. That makes the handshake a surprisingly strong signal for telling **real browsers from bots**, and it is available *before* a single byte of application data is sent.
+
+## From JA3 to JA4
+
+The first popular fingerprint, **JA3**, concatenated the ClientHello fields and hashed them with MD5. It worked well until browsers started **randomizing extension order**, which gave the same browser a different JA3 hash on every connection.
+
+**JA4** fixes this. It produces a fingerprint shaped like `a_b_c`:
+
+```text
+t13d1516h2_8daaf6152771_e5627efa2ab1
+│││ │ │ │  │            └─ hash of sorted extensions + signature algorithms
+│││ │ │ │  └─ hash of sorted cipher suites
+│││ │ │ └─ ALPN (h2)
+│││ │ └─ number of extensions
+│││ └─ number of cipher suites
+││└─ SNI present (d = domain)
+│└─ TLS version (13)
+└─ protocol (t = TCP)
+```
+
+Two design choices make it useful for ML:
+
+1. **Sorting before hashing** makes it robust to order randomization.
+2. **A human-readable prefix** gives you numeric and categorical features for free, with no reverse-engineering of hashes needed.
+
+## Turning fingerprints into features
+
+In my project, based on the paper *"When Handshakes Tell the Truth"*, I split each JA4 into its parts:
+
+- **Numeric:** TLS version, cipher count and extension count
+- **Categorical:** protocol, SNI flag, ALPN, and the cipher and extension hash segments
+
+The hash segments are high-cardinality categoricals, which is where **CatBoost** shines. Its ordered target statistics handle them without exploding into one-hot columns. **XGBoost** was a strong baseline. Both reached **F1 ≈ 0.97 and ROC-AUC ≈ 0.998** on held-out data.
+
+## Three lessons
+
+**1. Don't trust accuracy on imbalanced data.** Real traffic is mostly benign. A model that says "human" every time can be 95% accurate and useless. Use F1, precision/recall at your operating threshold, and ROC/PR-AUC.
+
+**2. Check your data license before you fall in love with a feature.** Some of the richest fingerprint databases come with usage restrictions. I had to scope a feature set that was both predictive *and* usable in production.
+
+**3. Fingerprints drift.** Browsers ship new TLS stacks every few weeks, and attackers can impersonate browser handshakes with libraries like uTLS. A handshake model is a strong first filter, not a complete answer. Combine it with behavioral signals and monitor it over time.
+
+## Takeaway
+
+The TLS handshake is one of the cheapest, earliest signals you can get about a client. JA4 makes it structured enough to feed straight into a model. If you work on bot detection or network security ML, it's worth a look.
+
+*Read the full [project case study](/projects/ja4-bot-detection).*
